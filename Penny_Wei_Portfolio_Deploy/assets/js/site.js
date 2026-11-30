@@ -91,4 +91,79 @@
   }
   window.addEventListener('hashchange', openTarget);
   if (location.hash) setTimeout(openTarget, 0);
+
+  // CityFitness upgrade flow: pin the stage and drive the three screens by scroll progress.
+  // Narrow screens, reduced motion or very short windows keep the stacked layout.
+  var sq = document.querySelector('.scrolly');
+  if (sq && window.matchMedia) {
+    var track = sq.querySelector('.sq-track');
+    var items = [].slice.call(sq.querySelectorAll('.sq-item'));
+    var mq = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    var windows = [[-0.3, 0.08], [0.18, 0.46], [0.5, 0.78]]; // Schedule rises as the section arrives; last 22% is reading time
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+    var on = false, travel = 0;
+
+    var layout = function () {
+      var nav = document.querySelector('.nav'), tabs = document.querySelector('.tabs');
+      var top = (nav ? nav.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+      var stageH = window.innerHeight - top;
+      var enable = mq.matches && stageH >= 560;
+      sq.classList.toggle('is-pinned', enable);
+      on = enable;
+      if (!enable) { items.forEach(function (it) { it.style.removeProperty('--e'); it.style.removeProperty('--o'); it.style.removeProperty('--c'); }); return; }
+      travel = Math.round(window.innerHeight * 1.7);
+      var pw = Math.min(250, Math.floor((stageH - 150) / 2.36));
+      sq.style.setProperty('--sq-top', top + 'px');
+      sq.style.setProperty('--sq-stage-h', stageH + 'px');
+      sq.style.setProperty('--sq-travel', travel + 'px');
+      sq.style.setProperty('--sq-rise', Math.round(stageH * 0.75) + 'px');
+      sq.style.setProperty('--sq-pw', pw + 'px');
+      update();
+    };
+    var update = function () {
+      if (!on) return;
+      var p = -track.getBoundingClientRect().top / travel;
+      items.forEach(function (it, i) {
+        var w = windows[i] || windows[windows.length - 1];
+        var l = clamp((p - w[0]) / (w[1] - w[0]));
+        it.style.setProperty('--e', ease(l).toFixed(4));
+        it.style.setProperty('--o', clamp(l * 1.8).toFixed(3));
+        it.style.setProperty('--c', clamp((l - 0.7) / 0.3).toFixed(3));
+      });
+    };
+    var onScroll = function () { if (on) update(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', layout);
+    if (mq.addEventListener) mq.addEventListener('change', layout); else if (mq.addListener) mq.addListener(layout);
+    layout();
+  }
+
+  // Te Papa step switcher: ARIA tabs, one panel at a time, stable height.
+  [].forEach.call(document.querySelectorAll('.steps-demo'), function (demo) {
+    var tabs = [].slice.call(demo.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+    var select = function (i, focus) {
+      tabs.forEach(function (t, n) {
+        var on = n === i;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        if (on) panels[n].removeAttribute('hidden'); else panels[n].setAttribute('hidden', '');
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(i, false); });
+      t.addEventListener('keydown', function (e) {
+        var k = e.key, n = tabs.length, to = null;
+        if (k === 'ArrowRight' || k === 'ArrowDown') to = (i + 1) % n;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') to = (i - 1 + n) % n;
+        else if (k === 'Home') to = 0;
+        else if (k === 'End') to = n - 1;
+        if (to !== null) { e.preventDefault(); select(to, true); }
+      });
+    });
+    demo.classList.add('is-tabs');
+    select(0, false);
+  });
 })();
