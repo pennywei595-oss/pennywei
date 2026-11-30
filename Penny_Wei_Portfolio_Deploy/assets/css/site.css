@@ -1028,3 +1028,52 @@ code,.code,.impl code,.swatch code{font-family:var(--code)}
 .pc-vis.pc-cover{display:block;padding:0;min-height:0;background:none;border-radius:18px;overflow:hidden;border:1px solid var(--rule)}
 .pc-vis.pc-cover img{display:block;width:100%;height:auto}
 @media (min-width:1081px){.pc{align-items:center}.pc-txt{padding-top:0}}
+
+/* --- CityFitness upgrade flow: scroll-driven sequence --------------------
+   Default (narrow screens, reduced motion, no JS): stacked, caption under each.
+   .is-pinned (added by JS on wide screens): pinned stage, scroll moves phones. */
+.scrolly .sq-stage{display:grid;gap:48px;justify-items:center}
+.sq-item{margin:0;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:340px}
+.sq-item .iphone{--pw:min(260px,72vw)}
+.sq-item figcaption{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:16px;line-height:1.5;color:var(--ink-2);max-width:32ch}
+.sq-n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.sq-item figcaption p{margin:0}
+.scrolly.is-pinned .sq-track{position:relative;height:calc(var(--sq-stage-h) + var(--sq-travel))}
+.scrolly.is-pinned .sq-stage{position:sticky;top:var(--sq-top);height:var(--sq-stage-h);grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;align-content:center;gap:32px;padding:8px 0}
+.scrolly.is-pinned .sq-item{max-width:none;width:100%}
+.scrolly.is-pinned .sq-item .iphone{--pw:var(--sq-pw)}
+.scrolly.is-pinned .sq-item{transform:translate3d(0,calc((1 - var(--e,0)) * var(--sq-rise)),0);opacity:var(--o,0);will-change:transform,opacity}
+.scrolly.is-pinned .sq-item figcaption{opacity:var(--c,0);transform:translate3d(0,calc((1 - var(--c,0)) * 10px),0)}
+
+/* --- Te Papa: step switcher (tabs) ----------------------------------------
+   No JS: every step shows in order. .is-tabs (added by JS): one step at a time,
+   all panels share one grid cell so the height never jumps. */
+.steps-tabs{display:none}
+.steps-panels{display:grid;gap:56px}
+.steps-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:center}
+.steps-copy{max-width:44ch}
+.steps-kicker{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.steps-text{font-size:18px;line-height:1.55;color:var(--ink)}
+.steps-shot .iphone{--pw:min(250px,64vw)}
+.steps-demo.is-tabs .steps-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.steps-tabs [role="tab"]{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px 8px 8px;border-radius:999px;border:1px solid var(--rule-2);background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.steps-tabs [role="tab"]:hover{border-color:var(--ink-2)}
+.steps-tabs .st-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg-2);color:var(--ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+.steps-tabs [role="tab"][aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps-tabs [role="tab"][aria-selected="true"] .st-num{background:var(--bg);color:var(--ink)}
+.steps-demo.is-tabs .steps-panels{gap:0}
+.steps-demo.is-tabs .steps-panel{grid-area:1 / 1;transition:opacity .25s ease,visibility .25s}
+.steps-demo.is-tabs .steps-panel[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none}
+@media (max-width:820px){
+  .steps-panel{grid-template-columns:1fr;justify-items:start}
+  .steps-shot{justify-self:center}
+  .steps-text{font-size:17px}
+}
+
+/* --- Home: project entry feedback ---------------------------------------- */
+.pc .pc-vis{transition:transform .25s ease,box-shadow .25s ease}
+.pc:hover .pc-vis,.pc:focus-visible .pc-vis{transform:translateY(-6px);box-shadow:var(--shadow)}
+.pc .go span{display:inline-block;transition:transform .2s ease}
+.pc:hover .go span,.pc:focus-visible .go span{transform:translateX(6px)}
+.pc:focus-visible h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+@media (min-width:821px){.steps-panel{grid-template-columns:minmax(0,440px) auto;justify-content:start;column-gap:72px}}
